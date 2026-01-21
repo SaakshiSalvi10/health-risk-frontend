@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "./App.css";
 
 function App() {
   const [formData, setFormData] = useState({
@@ -23,10 +24,11 @@ function App() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setResult(null);
 
     try {
       const response = await fetch(
-        "https://health-risk-backend.onrender.com/assess",
+        "https://health-risk-backend-qltt.onrender.com/assess",
         {
           method: "POST",
           headers: {
@@ -46,36 +48,72 @@ function App() {
       const data = await response.json();
       setResult(data);
     } catch (error) {
-      alert("Backend connection failed");
+      alert("Backend not responding");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    setLoading(false);
+  const getRiskClass = () => {
+    if (!result) return "";
+    if (result.risk_level === "Low") return "low";
+    if (result.risk_level === "Medium") return "medium";
+    return "high";
   };
 
   return (
-    <div style={{ padding: "30px", fontFamily: "Arial" }}>
-      <h1>AI Health Risk Assessment</h1>
+    <div className="app-container">
+      <div className="card">
+        <h1>🧠 AI Health Risk Assessment</h1>
+        <p className="subtitle">
+          Analyze your lifestyle habits and assess health risk
+        </p>
 
-      <form onSubmit={handleSubmit}>
-        <input name="age" placeholder="Age" onChange={handleChange} required /><br /><br />
-        <input name="bmi" placeholder="BMI" onChange={handleChange} required /><br /><br />
-        <input name="sleep_hours" placeholder="Sleep Hours" onChange={handleChange} required /><br /><br />
-        <input name="activity_minutes" placeholder="Daily Activity Minutes" onChange={handleChange} required /><br /><br />
-        <input name="stress_level" placeholder="Stress Level (1-10)" onChange={handleChange} required /><br /><br />
-        <input name="screen_time" placeholder="Screen Time (hours)" onChange={handleChange} required /><br /><br />
+        <form onSubmit={handleSubmit}>
+          <input name="age" placeholder="👤 Age" onChange={handleChange} required />
+          <input name="bmi" placeholder="⚖️ BMI" onChange={handleChange} required />
+          <input
+            name="sleep_hours"
+            placeholder="😴 Sleep Hours"
+            onChange={handleChange}
+            required
+          />
+          <input
+            name="activity_minutes"
+            placeholder="🏃 Daily Activity Minutes"
+            onChange={handleChange}
+            required
+          />
+          <input
+            name="stress_level"
+            placeholder="😟 Stress Level (1–10)"
+            onChange={handleChange}
+            required
+          />
+          <input
+            name="screen_time"
+            placeholder="📱 Screen Time (hours)"
+            onChange={handleChange}
+            required
+          />
 
-        <button type="submit">Check Health Risk</button>
-      </form>
+          <button type="submit" disabled={loading}>
+            {loading ? "Analyzing..." : "Check Health Risk"}
+          </button>
+        </form>
 
-      {loading && <p>Analyzing...</p>}
-
-      {result && (
-        <div style={{ marginTop: "20px" }}>
-          <h2>Result</h2>
-          <p><b>Risk Level:</b> {result.risk_level}</p>
-          <p><b>Recommendation:</b> {result.recommendation}</p>
-        </div>
-      )}
+        {result && (
+          <div className={`result ${getRiskClass()}`}>
+            <h2>Result</h2>
+            <p>
+              <strong>Risk Level:</strong> {result.risk_level}
+            </p>
+            <p>
+              <strong>Recommendation:</strong> {result.recommendation}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

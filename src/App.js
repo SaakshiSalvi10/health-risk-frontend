@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./App.css";
+import { Analytics } from "@vercel/analytics/react";
 
 function App() {
   const [formData, setFormData] = useState({
@@ -114,6 +115,7 @@ function App() {
           </div>
         )}
       </div>
+      <Analytics />
     </div>
   );
 }
